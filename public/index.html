@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -90,14 +91,14 @@
         .qr-placeholder.has-qr {
             border-color: transparent;
             background-color: white;
-            box-shadow: 0 0 0 4px rgba(255,255,255,0.1);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
         }
 
         .qr-placeholder.has-qr img {
             display: block;
             animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        
+
         .qr-placeholder.has-qr span {
             display: none;
         }
@@ -112,7 +113,7 @@
             gap: 0.5rem;
             padding: 0.75rem 1.25rem;
             border-radius: 12px;
-            background-color: rgba(0,0,0,0.2);
+            background-color: rgba(0, 0, 0, 0.2);
             transition: all 0.3s ease;
             border: 1px solid transparent;
         }
@@ -176,7 +177,10 @@
 
         .modal-overlay {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             background: rgba(15, 23, 42, 0.8);
             backdrop-filter: blur(8px);
             display: flex;
@@ -262,13 +266,27 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        
+
         @keyframes scaleIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .success-icon {
@@ -289,22 +307,30 @@
             width: 44px;
             height: 44px;
         }
-        
-        .state-qr .qr-placeholder { display: flex; }
-        .state-qr .success-icon { display: none; }
-        
-        .state-connected .qr-placeholder { display: none; }
-        .state-connected .success-icon { 
-            display: flex; 
-            animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        .state-qr .qr-placeholder {
+            display: flex;
         }
 
+        .state-qr .success-icon {
+            display: none;
+        }
+
+        .state-connected .qr-placeholder {
+            display: none;
+        }
+
+        .state-connected .success-icon {
+            display: flex;
+            animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
     </style>
 </head>
+
 <body class="state-qr">
     <div class="container">
-        <h1>WhatsApp Авторизация</h1>
-        <p class="subtitle" id="subtitle-text">Отсканируйте код для запуска бота</p>
+        <h1>WA Bot Translator <br><span style="font-size: 0.7em; opacity: 0.8; font-weight: 400;">WA 机器人翻译</span></h1>
+        <p class="subtitle" id="subtitle-text">Отсканируйте код в приложении WhatsApp<br>请在 WhatsApp 应用中扫描二维码</p>
 
         <div class="success-icon">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -313,27 +339,27 @@
         </div>
 
         <div class="qr-placeholder" id="qr-container">
-            <span>Загрузка...</span>
+            <span>Загрузка... / 加载中...</span>
             <img src="" id="qr-image" alt="QR Code">
         </div>
 
         <div class="status waiting" id="status-container">
             <span class="status-dot"></span>
-            <span id="status-text">Ожидание запуска...</span>
+            <span id="status-text">Ожидание запуска... / 等待运行...</span>
         </div>
 
         <div class="action-container" id="action-container">
-            <button class="btn-disconnect" onclick="showModal()">Отключиться</button>
+            <button class="btn-disconnect" onclick="showModal()">Отключиться / 断开连接</button>
         </div>
     </div>
 
     <div class="modal-overlay" id="modal">
         <div class="modal">
-            <h3>Завершить сеанс?</h3>
-            <p>Бот будет остановлен, потребуется заново отсканировать QR-код.</p>
+            <h3>Завершить сеанс? / 结束会话？</h3>
+            <p>Бот будет остановлен, потребуется заново отсканировать QR-код.<br>机器人将停止，需要重新扫描二维码。</p>
             <div class="modal-actions">
-                <button class="btn btn-cancel" onclick="hideModal()">Отмена</button>
-                <button class="btn btn-confirm" onclick="confirmDisconnect()">Отключиться</button>
+                <button class="btn btn-cancel" onclick="hideModal()">Отмена / 取消</button>
+                <button class="btn btn-confirm" onclick="confirmDisconnect()">Отключиться / 断开连接</button>
             </div>
         </div>
     </div>
@@ -352,17 +378,17 @@
 
         socket.on('status', (status) => {
             statusText.innerText = status;
-            
+
             if (status.toLowerCase().includes('подключено')) {
                 document.body.className = 'state-connected';
                 statusContainer.className = 'status connected';
                 actionContainer.classList.add('visible');
-                subtitleText.innerText = 'Бот успешно авторизован и работает';
+                subtitleText.innerHTML = 'Бот успешно авторизован и работает<br>机器人已成功授权并运行';
             } else {
                 document.body.className = 'state-qr';
                 statusContainer.className = 'status waiting';
                 actionContainer.classList.remove('visible');
-                subtitleText.innerText = 'Отсканируйте код в приложении WhatsApp';
+                subtitleText.innerHTML = 'Отсканируйте код в приложении WhatsApp<br>请在 WhatsApp 应用中扫描二维码';
             }
         });
 
@@ -392,8 +418,9 @@
         function confirmDisconnect() {
             socket.emit('logout');
             hideModal();
-            statusText.innerText = 'Отключение...';
+            statusText.innerText = 'Отключение... / 断开中...';
         }
     </script>
 </body>
+
 </html>

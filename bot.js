@@ -27,7 +27,7 @@ server.listen(7777, () => {
 });
 
 let currentQR = null;
-let connectionStatus = 'Ожидание запуска...';
+let connectionStatus = 'Ожидание запуска... / 等待运行...';
 let globalSock = null;
 let isTranslatorEnabled = false;
 
@@ -216,7 +216,7 @@ function addMentionsToStart(translatedText, mentionData) {
 // ================= ОСНОВНАЯ ЛОГИКА ================= //
 
 async function startSock() {
-    connectionStatus = 'Инициализация WA...';
+    connectionStatus = 'Инициализация WA... / 初始化 WA...';
     io.emit('status', connectionStatus);
 
     const { state, saveCreds } = await useMultiFileAuthState('baileys_auth_info');
@@ -249,7 +249,7 @@ async function startSock() {
             qrcodeWeb.toDataURL(qr, { errorCorrectionLevel: 'M' }, (err, url) => {
                 if (!err) {
                     currentQR = url;
-                    connectionStatus = 'Ожидание сканирования...';
+                    connectionStatus = 'Ожидание сканирования... / 等待扫描...';
                     io.emit('qr', currentQR);
                     io.emit('status', connectionStatus);
                 }
@@ -264,11 +264,11 @@ async function startSock() {
             io.emit('qr', null);
 
             if (shouldReconnect) {
-                connectionStatus = 'Переподключение...';
+                connectionStatus = 'Переподключение... / 重新连接中...';
                 io.emit('status', connectionStatus);
                 setTimeout(startSock, 2000);
             } else {
-                connectionStatus = 'Отключено. Ожидание нового запуска...';
+                connectionStatus = 'Отключено. Ожидание запуска... / 已断开。等待运行...';
                 io.emit('status', connectionStatus);
                 console.log('❌ Вы вышли из системы. Удаляем папку baileys_auth_info и перезапускаем бота.');
                 try {
@@ -283,7 +283,7 @@ async function startSock() {
             console.log('⚡ Добавьте бота в группу как администратора');
 
             currentQR = null;
-            connectionStatus = 'Подключено';
+            connectionStatus = 'Подключено / 已连接';
             io.emit('qr', null);
             io.emit('status', connectionStatus);
         }
