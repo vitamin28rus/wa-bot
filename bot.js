@@ -10,6 +10,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const qrcodeWeb = require('qrcode');
+const { HttpsProxyAgent } = require('https-proxy-agent');
 
 // Кеш для метаданных групп (TTL 60 секунд)
 const groupCache = new NodeCache({ stdTTL: 60, checkperiod: 120 });
@@ -51,9 +52,18 @@ io.on('connection', (socket) => {
 // Загрузка конфигурации из config.json
 const config = require('./config.json');
 
+// Настройка HTTP-прокси
+let proxyAgent = null;
+if (config.proxy_enabled && config.proxy) {
+    proxyAgent = new HttpsProxyAgent(config.proxy);
+    console.log('🌐 Прокси включен:', config.proxy);
+} else {
+    console.log('🔒 Прокси отключен (proxy_enabled: false)');
+}
+
 // Создаем экземпляр OpenAI переводчика
-const translator = new OpenAITranslator(config.openai_api_key);
-const transcriber = new OpenAITranscriber(config.openai_api_key);
+const translator = new OpenAITranslator(config.openai_api_key, proxyAgent);
+const transcriber = new OpenAITranscriber(config.openai_api_key, proxyAgent);
 
 // ================= СИСТЕМА ОЧЕРЕДЕЙ ================= //
 class MessageQueue {

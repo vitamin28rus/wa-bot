@@ -4,12 +4,16 @@ const path = require('path');
 const os = require('os');
 
 module.exports = class OpenAITranscriber {
-    constructor(apiKey) {
-        this.openai = new OpenAI({
+    constructor(apiKey, httpAgent = null) {
+        const clientOptions = {
             apiKey: apiKey,
             timeout: 60000, // 60 секунд таймаут для аудио
             maxRetries: 2
-        });
+        };
+        if (httpAgent) {
+            clientOptions.httpAgent = httpAgent;
+        }
+        this.openai = new OpenAI(clientOptions);
     }
 
     /**
