@@ -21,16 +21,12 @@ const frequentCache = new NodeCache({
 const pendingRequests = new Map();
 
 module.exports = class OpenAITranslator {
-  constructor(apiKey, httpAgent = null) {
-    const clientOptions = {
+  constructor(apiKey) {
+    this.openai = new OpenAI({
       apiKey: apiKey,
       timeout: 15000, // 15 секунд таймаут
       maxRetries: 2   // Максимум 2 повтора
-    };
-    if (httpAgent) {
-      clientOptions.httpAgent = httpAgent;
-    }
-    this.openai = new OpenAI(clientOptions);
+    });
 
     // Статистика для мониторинга
     this.stats = {
